@@ -1,9 +1,9 @@
 import Foundation
 import Testing
-@testable import SheerCore
+@testable import PhaineinCore
 
 @Suite struct InputClassifierTests {
-    let classifier = SheerConfig().inputClassifier()
+    let classifier = PhaineinConfig().inputClassifier()
 
     func loaded(_ text: String) -> String? {
         if case .load(let url) = classifier.classify(text) { return url.absoluteString }
@@ -56,26 +56,26 @@ import Testing
     }
 
     @Test func configuredEngineAndKeywords() throws {
-        var config = SheerConfig()
+        var config = PhaineinConfig()
         config.search.engine = "mine"
         config.search.engines = ["mine": "https://search.example/?s=%s"]
         config.search.keywords = ["gh": "https://github.com/search?q=%s", "g": "google", "bad": "nonexistent"]
         let c = config.inputClassifier()
         #expect(c.classify("hello") == .load(URL(string: "https://search.example/?s=hello")!))
-        #expect(c.classify("gh sheer browser") == .load(URL(string: "https://github.com/search?q=sheer%20browser")!))
+        #expect(c.classify("gh phainein browser") == .load(URL(string: "https://github.com/search?q=phainein%20browser")!))
         #expect(c.classify("G cats") == .load(URL(string: "https://www.google.com/search?q=cats")!))
         // Unknown keyword engines are ignored, so the whole text is searched.
         #expect(c.classify("bad idea") == .load(URL(string: "https://search.example/?s=bad%20idea")!))
     }
 
     @Test func unknownEngineFallsBackToDuckDuckGo() {
-        var config = SheerConfig()
+        var config = PhaineinConfig()
         config.search.engine = "nope"
         #expect(config.searchEngine().name == "DuckDuckGo")
     }
 
     @Test func displayHost() {
-        #expect(URL(string: "https://www.example.com/x")!.sheerDisplayHost == "example.com")
-        #expect(URL(string: "https://docs.example.com")!.sheerDisplayHost == "docs.example.com")
+        #expect(URL(string: "https://www.example.com/x")!.phaineinDisplayHost == "example.com")
+        #expect(URL(string: "https://docs.example.com")!.phaineinDisplayHost == "docs.example.com")
     }
 }

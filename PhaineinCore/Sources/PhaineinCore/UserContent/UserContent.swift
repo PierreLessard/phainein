@@ -53,7 +53,7 @@ public struct UserContentItem: Equatable, Sendable {
         case .style:
             body = """
             const s = document.createElement('style');
-            s.dataset.sheer = \(Self.jsString(name));
+            s.dataset.phainein = \(Self.jsString(name));
             s.textContent = \(Self.jsString(source));
             (document.head || document.documentElement).appendChild(s);
             """

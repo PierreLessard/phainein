@@ -3,7 +3,7 @@ import Foundation
 /// The whole user-facing configuration: one JSON5 file (`config.json5` in the app's
 /// Files folder). JSON5 means comments, trailing commas and unquoted keys are fine.
 /// Every key is optional: a missing key takes its default, so a config can be as short as `{}`.
-public struct SheerConfig: Equatable, Sendable {
+public struct PhaineinConfig: Equatable, Sendable {
     public var search = Search()
     public var blocking = Blocking()
     public var layout = Layout()
@@ -114,7 +114,7 @@ public struct FilterListSource: Equatable, Sendable, Codable {
 
 // MARK: - Site lookup
 
-extension SheerConfig {
+extension PhaineinConfig {
     /// Normalized key for a host: lowercased, without a leading `www.`.
     public static func siteKey(for host: String) -> String {
         let h = host.lowercased()
@@ -149,7 +149,7 @@ extension SheerConfig {
 
 // MARK: - Decoding (every key optional)
 
-extension SheerConfig: Codable {
+extension PhaineinConfig: Codable {
     enum CodingKeys: String, CodingKey { case search, blocking, layout, session, haptics, sites }
 
     public init(from decoder: any Decoder) throws {
@@ -165,7 +165,7 @@ extension SheerConfig: Codable {
     }
 }
 
-extension SheerConfig.Search: Codable {
+extension PhaineinConfig.Search: Codable {
     enum CodingKeys: String, CodingKey { case engine, engines, keywords }
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -175,7 +175,7 @@ extension SheerConfig.Search: Codable {
     }
 }
 
-extension SheerConfig.Blocking: Codable {
+extension PhaineinConfig.Blocking: Codable {
     enum CodingKeys: String, CodingKey { case enabled, lists, updateEveryDays }
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -185,7 +185,7 @@ extension SheerConfig.Blocking: Codable {
     }
 }
 
-extension SheerConfig.Layout: Codable {
+extension PhaineinConfig.Layout: Codable {
     enum CodingKeys: String, CodingKey { case outer, inner }
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -194,25 +194,25 @@ extension SheerConfig.Layout: Codable {
     }
 }
 
-extension SheerConfig.Layout.Outer: Codable {
+extension PhaineinConfig.Layout.Outer: Codable {
     enum CodingKeys: String, CodingKey { case handleSide, fadeWhileScrolling }
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        handleSide = try c.decodeIfPresent(SheerConfig.Side.self, forKey: .handleSide) ?? handleSide
+        handleSide = try c.decodeIfPresent(PhaineinConfig.Side.self, forKey: .handleSide) ?? handleSide
         fadeWhileScrolling = try c.decodeIfPresent(Bool.self, forKey: .fadeWhileScrolling) ?? fadeWhileScrolling
     }
 }
 
-extension SheerConfig.Layout.Inner: Codable {
+extension PhaineinConfig.Layout.Inner: Codable {
     enum CodingKeys: String, CodingKey { case stripEdge, autoHide }
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        stripEdge = try c.decodeIfPresent(SheerConfig.StripEdge.self, forKey: .stripEdge) ?? stripEdge
+        stripEdge = try c.decodeIfPresent(PhaineinConfig.StripEdge.self, forKey: .stripEdge) ?? stripEdge
         autoHide = try c.decodeIfPresent(Bool.self, forKey: .autoHide) ?? autoHide
     }
 }
 
-extension SheerConfig.Session: Codable {
+extension PhaineinConfig.Session: Codable {
     enum CodingKeys: String, CodingKey { case restore }
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)

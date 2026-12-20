@@ -1,9 +1,9 @@
 import Foundation
 import WebKit
-import SheerCore
+import PhaineinCore
 
 /// Reads `scripts/*.js` and `styles/*.css` from the Files folder and turns them into
-/// WKUserScripts. Site matching is done by SheerCore's URL guard inside each script.
+/// WKUserScripts. Site matching is done by PhaineinCore's URL guard inside each script.
 @MainActor
 final class UserContentLoader {
     private(set) var items: [UserContentItem] = []

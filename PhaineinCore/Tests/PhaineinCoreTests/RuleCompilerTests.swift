@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import SheerCore
+@testable import PhaineinCore
 
 @Suite struct FilterParserTests {
     func network(_ line: String) throws -> NetworkFilter {

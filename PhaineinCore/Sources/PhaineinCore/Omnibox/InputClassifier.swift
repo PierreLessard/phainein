@@ -194,7 +194,7 @@ enum HostKind: Equatable {
 
 public extension URL {
     /// `www.example.com/path` → `example.com`: what the chrome shows when it shows anything.
-    var sheerDisplayHost: String {
+    var phaineinDisplayHost: String {
         guard let host = host() else { return absoluteString }
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }

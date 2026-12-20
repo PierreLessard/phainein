@@ -35,12 +35,12 @@ jobs:
 
       - name: Core tests (incl. compiling EasyList/EasyPrivacy with real WebKit)
         env:
-          SHEER_LISTS_DIR: ${{ runner.temp }}/lists
-        run: swift test --package-path SheerCore 2>&1 | tee core-tests.log
+          PHAINEIN_LISTS_DIR: ${{ runner.temp }}/lists
+        run: swift test --package-path PhaineinCore 2>&1 | tee core-tests.log
 
       - name: Build app (simulator, unsigned)
         run: |
-          xcodebuild -project Sheer.xcodeproj -scheme Sheer -configuration Debug \
+          xcodebuild -project Phainein.xcodeproj -scheme Phainein -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -n 40
           exit "${PIPESTATUS[0]}"
@@ -48,23 +48,23 @@ jobs:
       - name: Build sideload IPA (device, unsigned)
         # SideInstaller/SideStore sign it on the phone with a free Apple ID.
         run: |
-          xcodebuild -project Sheer.xcodeproj -scheme Sheer -configuration Release \
+          xcodebuild -project Phainein.xcodeproj -scheme Phainein -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" build | tail -n 40
           status="${PIPESTATUS[0]}"; [ "$status" = 0 ] || exit "$status"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
-          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Sheer.app" "$RUNNER_TEMP/ipa/Payload/"
-          (cd "$RUNNER_TEMP/ipa" && zip -qry ../Sheer.ipa Payload)
-          ls -lh "$RUNNER_TEMP/Sheer.ipa"
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Phainein.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry ../Phainein.ipa Payload)
+          ls -lh "$RUNNER_TEMP/Phainein.ipa"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Sheer.ipa
-          path: ${{ runner.temp }}/Sheer.ipa
+          name: Phainein.ipa
+          path: ${{ runner.temp }}/Phainein.ipa
 
       - name: Publish to the rolling "latest" release
-        # One release whose Sheer.ipa is replaced on every green push to main, so the
+        # One release whose Phainein.ipa is replaced on every green push to main, so the
         # install link in the README never changes.
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
@@ -74,7 +74,7 @@ jobs:
           if ! gh release view latest >/dev/null 2>&1; then
             gh release create latest --title "Latest build" --notes "$notes" --target "$GITHUB_SHA"
           fi
-          gh release upload latest "$RUNNER_TEMP/Sheer.ipa" --clobber
+          gh release upload latest "$RUNNER_TEMP/Phainein.ipa" --clobber
           gh release edit latest --notes "$notes"
 
       - uses: actions/upload-artifact@v4
@@ -110,8 +110,8 @@ jobs:
 
       - name: Archive
         run: |
-          xcodebuild -project Sheer.xcodeproj -scheme Sheer -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Sheer.xcarchive" \
+          xcodebuild -project Phainein.xcodeproj -scheme Phainein -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Phainein.xcarchive" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/asc_key.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
@@ -120,7 +120,7 @@ jobs:
 
       - name: Upload to TestFlight
         run: |
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Sheer.xcarchive" \
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Phainein.xcarchive" \
             -exportOptionsPlist Support/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/asc_key.p8" \

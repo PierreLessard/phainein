@@ -10,11 +10,11 @@ public enum ConfigFile {
         public var description: String
     }
 
-    public static func parse(_ data: Data) throws -> SheerConfig {
+    public static func parse(_ data: Data) throws -> PhaineinConfig {
         let decoder = JSONDecoder()
         decoder.allowsJSON5 = true
         do {
-            return try decoder.decode(SheerConfig.self, from: data)
+            return try decoder.decode(PhaineinConfig.self, from: data)
         } catch let DecodingError.dataCorrupted(context) {
             throw ParseError(description: "config.json5: \(context.debugDescription)")
         } catch let DecodingError.typeMismatch(_, context), let DecodingError.valueNotFound(_, context) {
@@ -26,7 +26,7 @@ public enum ConfigFile {
         }
     }
 
-    public static func render(_ config: SheerConfig) -> String {
+    public static func render(_ config: PhaineinConfig) -> String {
         func json<T: Encodable>(_ value: T) -> String {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
@@ -46,7 +46,7 @@ public enum ConfigFile {
         }.joined(separator: "\n")
 
         return """
-        // Sheer configuration. JSON5: comments and trailing commas are fine.
+        // Phainein configuration. JSON5: comments and trailing commas are fine.
         // Every key is optional; delete one to get its default back.
         // Changes apply when you return to the app.
         {

@@ -1,5 +1,5 @@
 import Foundation
-import SheerCore
+import PhaineinCore
 
 /// Wires the app's long-lived services together. One per scene (the app has one scene).
 @MainActor

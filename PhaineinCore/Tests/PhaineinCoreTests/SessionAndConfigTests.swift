@@ -1,11 +1,11 @@
 import Foundation
 import Testing
-@testable import SheerCore
+@testable import PhaineinCore
 
 @Suite struct SessionStoreTests {
     func tempFile() -> URL {
         FileManager.default.temporaryDirectory
-            .appendingPathComponent("sheer-tests-\(UUID().uuidString)")
+            .appendingPathComponent("phainein-tests-\(UUID().uuidString)")
             .appendingPathComponent("session.plist")
     }
 
@@ -70,7 +70,7 @@ import Testing
 
 @Suite struct ConfigTests {
     @Test func emptyObjectGivesDefaults() throws {
-        #expect(try ConfigFile.parse(Data("{}".utf8)) == SheerConfig())
+        #expect(try ConfigFile.parse(Data("{}".utf8)) == PhaineinConfig())
     }
 
     @Test func json5WithCommentsAndPartialKeys() throws {
@@ -100,7 +100,7 @@ import Testing
     }
 
     @Test func renderRoundTrips() throws {
-        var config = SheerConfig()
+        var config = PhaineinConfig()
         config.search.engine = "mine"
         config.search.engines = ["mine": "https://s.example/?q=%s&x=\"1\""]
         config.blocking.lists.append(.init(id: "custom", url: "https://lists.example/my.txt", enabled: false))
@@ -109,12 +109,12 @@ import Testing
         config.haptics = false
         config.setBlocking(false, forHost: "www.news.example")
         let rendered = ConfigFile.render(config)
-        #expect(rendered.contains("// Sheer configuration"))
+        #expect(rendered.contains("// Phainein configuration"))
         #expect(try ConfigFile.parse(Data(rendered.utf8)) == config)
     }
 
     @Test func siteLookupWalksParentDomains() {
-        var config = SheerConfig()
+        var config = PhaineinConfig()
         config.setBlocking(false, forHost: "example.com")
         #expect(!config.isBlockingEnabled(forHost: "example.com"))
         #expect(!config.isBlockingEnabled(forHost: "www.example.com"))

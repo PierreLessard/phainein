@@ -1,6 +1,6 @@
 import UIKit
 import WebKit
-import SheerCore
+import PhaineinCore
 
 // MARK: - Navigation
 

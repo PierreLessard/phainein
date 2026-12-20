@@ -5,4 +5,4 @@ xcuserdata/
 *.xcuserstate
 Support/Signing.local.xcconfig
 build/
-SheerCore/.build/
+PhaineinCore/.build/

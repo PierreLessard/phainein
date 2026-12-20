@@ -1,5 +1,5 @@
 import WebKit
-import SheerCore
+import PhaineinCore
 
 @MainActor
 final class Tab {
@@ -19,7 +19,7 @@ final class Tab {
 
     var title: String {
         let t = webView?.title ?? record.title
-        return t.isEmpty ? (url?.sheerDisplayHost ?? "New Tab") : t
+        return t.isEmpty ? (url?.phaineinDisplayHost ?? "New Tab") : t
     }
 
     var url: URL? { webView?.url ?? record.url }

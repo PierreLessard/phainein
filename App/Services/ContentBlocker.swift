@@ -1,8 +1,8 @@
 import Foundation
 import WebKit
-import SheerCore
+import PhaineinCore
 
-/// Downloads Adblock-syntax filter lists, compiles them with SheerCore into WebKit
+/// Downloads Adblock-syntax filter lists, compiles them with PhaineinCore into WebKit
 /// JSON, and hands the JSON to WKContentRuleListStore, which compiles it to bytecode
 /// and keeps it on disk. After that, launching only *looks up* the stored lists.
 ///
@@ -70,7 +70,7 @@ final class ContentBlocker {
 
     /// Re-downloads lists that are stale (or all of them with `force`) and drops lists
     /// that are no longer in the config.
-    func update(_ settings: SheerConfig.Blocking, force: Bool) async {
+    func update(_ settings: PhaineinConfig.Blocking, force: Bool) async {
         guard !updating else { return }
         updating = true
         defer { updating = false }
@@ -122,7 +122,7 @@ final class ContentBlocker {
         }
         guard let http, (200..<300).contains(http.statusCode) else { throw URLError(.badServerResponse) }
 
-        // SheerCore's part runs off the main thread; it's pure Swift.
+        // PhaineinCore's part runs off the main thread; it's pure Swift.
         let text = String(decoding: data, as: UTF8.self)
         let signpost = Perf.begin("blocker.convert")
         let compiled = try await Task.detached(priority: .utility) {

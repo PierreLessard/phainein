@@ -2,18 +2,18 @@ import Foundation
 
 /// Where everything lives.
 ///
-/// `Documents/` is visible in the Files app (On My iPhone › Sheer) and holds what you edit:
+/// `Documents/` is visible in the Files app (On My iPhone › Phainein) and holds what you edit:
 ///
 ///     config.json5         settings
 ///     scripts/*.js         user scripts
 ///     styles/*.css         user styles
 ///     Downloads/           downloaded files
 ///
-/// `Application Support/Sheer/` holds what the app manages (session, blocker metadata).
+/// `Application Support/Phainein/` holds what the app manages (session, blocker metadata).
 enum AppFiles {
     static let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     static let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Sheer", isDirectory: true)
+        .appendingPathComponent("Phainein", isDirectory: true)
 
     static var config: URL { documents.appendingPathComponent("config.json5") }
     static var scripts: URL { documents.appendingPathComponent("scripts", isDirectory: true) }
@@ -50,7 +50,7 @@ enum AppFiles {
     // ==/UserScript==
 
     User styles go in ../styles/*.css with the same keys in a /* ==UserStyle== ... ==/UserStyle== */ block.
-    Files are re-read whenever you switch back to Sheer. Rename a file to .off to disable it.
+    Files are re-read whenever you switch back to Phainein. Rename a file to .off to disable it.
     """
 
     static let exampleStyle = """

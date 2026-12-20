@@ -1,7 +1,7 @@
 import Foundation
-import SheerCore
+import PhaineinCore
 
-// Usage: sheer-rules <filter-list.txt> [--max N] [--out DIR]
+// Usage: phainein-rules <filter-list.txt> [--max N] [--out DIR]
 // Compiles an Adblock-syntax list the same way the app does, prints stats and timing,
 // and optionally writes the WebKit JSON chunks for inspection.
 var args = Array(CommandLine.arguments.dropFirst())
@@ -13,7 +13,7 @@ var args = Array(CommandLine.arguments.dropFirst())
 let max = take("--max").flatMap(Int.init) ?? ContentRuleCompiler.webKitRuleLimit
 let outDir = take("--out")
 guard let path = args.first, let text = try? String(contentsOfFile: path, encoding: .utf8) else {
-    FileHandle.standardError.write(Data("usage: sheer-rules <list.txt> [--max N] [--out DIR]\n".utf8))
+    FileHandle.standardError.write(Data("usage: phainein-rules <list.txt> [--max N] [--out DIR]\n".utf8))
     exit(2)
 }
 let start = Date()

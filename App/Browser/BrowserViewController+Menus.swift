@@ -1,7 +1,7 @@
 import UIKit
 import SwiftUI
 import WebKit
-import SheerCore
+import PhaineinCore
 
 /// Menus are rebuilt each time they open (UIDeferredMenuElement.uncached), so they
 /// always show the current page, tabs and shield state. One menu replaces a toolbar.
@@ -24,8 +24,8 @@ extension BrowserViewController {
             let list = webView.backForwardList
             let items = back ? Array(list.backList.reversed()) : list.forwardList
             completion(items.prefix(15).map { item in
-                UIAction(title: item.title?.isEmpty == false ? item.title! : item.url.sheerDisplayHost,
-                         subtitle: item.url.sheerDisplayHost) { _ in webView.go(to: item) }
+                UIAction(title: item.title?.isEmpty == false ? item.title! : item.url.phaineinDisplayHost,
+                         subtitle: item.url.phaineinDisplayHost) { _ in webView.go(to: item) }
             })
         }])
     }
@@ -59,7 +59,7 @@ extension BrowserViewController {
         if let host, config.blocking.enabled {
             let on = config.isBlockingEnabled(forHost: host)
             shields.append(UIAction(
-                title: on ? "Blocking On for \(URL(string: "https://\(host)")?.sheerDisplayHost ?? host)" : "Blocking Off for \(host)",
+                title: on ? "Blocking On for \(URL(string: "https://\(host)")?.phaineinDisplayHost ?? host)" : "Blocking Off for \(host)",
                 subtitle: env.blocker.summary,
                 image: UIImage(systemName: on ? "shield.lefthalf.filled" : "shield.slash"),
                 state: on ? .on : .off) { [weak self] _ in self?.toggleBlocking(host: host) })
@@ -68,7 +68,7 @@ extension BrowserViewController {
             guard let self else { return }
             Task { await self.env.refreshFilterLists(force: true) }
         })
-        shields.append(UIAction(title: "Edit Config & Scripts", subtitle: "Opens the Sheer folder in Files", image: UIImage(systemName: "folder")) { _ in
+        shields.append(UIAction(title: "Edit Config & Scripts", subtitle: "Opens the Phainein folder in Files", image: UIImage(systemName: "folder")) { _ in
             if let url = AppFiles.filesAppURL { UIApplication.shared.open(url) }
         })
 
@@ -82,7 +82,7 @@ extension BrowserViewController {
         let isPrivate = current?.isPrivate ?? false
         let peers = tabs.tabs.filter { $0.isPrivate == isPrivate }
         let items: [UIMenuElement] = peers.map { tab in
-            UIAction(title: tab.title, subtitle: tab.url?.sheerDisplayHost, state: tab === current ? .on : .off) { [weak self] _ in
+            UIAction(title: tab.title, subtitle: tab.url?.phaineinDisplayHost, state: tab === current ? .on : .off) { [weak self] _ in
                 self?.tabs.select(tab)
             }
         }
@@ -179,7 +179,7 @@ struct TabListView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(tab.title).lineLimit(1)
-                            Text(tab.url?.sheerDisplayHost ?? "").font(.caption).foregroundStyle(.secondary)
+                            Text(tab.url?.phaineinDisplayHost ?? "").font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .listRowBackground(tab === model.manager.selected ? Color.accentColor.opacity(0.15) : nil)

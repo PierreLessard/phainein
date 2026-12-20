@@ -2,15 +2,15 @@ import Foundation
 import os
 
 /// Performance is a feature, so it is measured. Intervals show up in Instruments
-/// (Points of Interest) and durations are logged under subsystem `dev.sheer`, so
-/// `log stream --predicate 'subsystem == "dev.sheer"'` or Console.app shows them live.
+/// (Points of Interest) and durations are logged under subsystem `dev.phainein`, so
+/// `log stream --predicate 'subsystem == "dev.phainein"'` or Console.app shows them live.
 ///
 /// Measured: launch → first page commit, tab switch, rule-list lookup, filter
 /// conversion and WebKit compile.
 @MainActor
 enum Perf {
-    static let signposter = OSSignposter(subsystem: "dev.sheer", category: .pointsOfInterest)
-    static let log = Logger(subsystem: "dev.sheer", category: "perf")
+    static let signposter = OSSignposter(subsystem: "dev.phainein", category: .pointsOfInterest)
+    static let log = Logger(subsystem: "dev.phainein", category: "perf")
 
     struct Interval {
         let name: StaticString

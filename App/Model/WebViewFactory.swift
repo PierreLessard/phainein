@@ -1,5 +1,5 @@
 import WebKit
-import SheerCore
+import PhaineinCore
 
 /// Builds web views. Each tab gets its own WKUserContentController so blocking can be
 /// switched per site without touching other tabs. Private tabs share one

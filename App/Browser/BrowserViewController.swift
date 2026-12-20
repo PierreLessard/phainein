@@ -1,6 +1,6 @@
 import UIKit
 import WebKit
-import SheerCore
+import PhaineinCore
 
 /// The whole browser surface: one full-bleed web view plus chrome that only appears
 /// when asked for.
@@ -13,7 +13,7 @@ import SheerCore
 final class BrowserViewController: UIViewController {
     let env: AppEnvironment
     var tabs: TabManager { env.tabs }
-    var config: SheerConfig { env.config.config }
+    var config: PhaineinConfig { env.config.config }
 
     private let root = BrowserRootView()
     let webContainer = UIView()

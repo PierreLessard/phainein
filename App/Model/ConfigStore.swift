@@ -1,11 +1,11 @@
 import Foundation
-import SheerCore
+import PhaineinCore
 
 /// Owns `config.json5`. Reads it at launch and whenever the app returns to the
 /// foreground and the file changed; writes it only when a setting changes in the app.
 @MainActor
 final class ConfigStore {
-    private(set) var config = SheerConfig()
+    private(set) var config = PhaineinConfig()
     /// Last parse error, shown once; the previous good config stays in effect.
     private(set) var lastError: String?
     let fileURL: URL
@@ -14,7 +14,7 @@ final class ConfigStore {
     init(fileURL: URL) {
         self.fileURL = fileURL
         if !FileManager.default.fileExists(atPath: fileURL.path) {
-            write(SheerConfig())
+            write(PhaineinConfig())
         }
         _ = reloadIfChanged()
     }
@@ -38,7 +38,7 @@ final class ConfigStore {
         }
     }
 
-    func update(_ change: (inout SheerConfig) -> Void) {
+    func update(_ change: (inout PhaineinConfig) -> Void) {
         var next = config
         change(&next)
         guard next != config else { return }
@@ -46,7 +46,7 @@ final class ConfigStore {
         write(next)
     }
 
-    private func write(_ config: SheerConfig) {
+    private func write(_ config: PhaineinConfig) {
         try? ConfigFile.render(config).write(to: fileURL, atomically: true, encoding: .utf8)
         loadedModificationDate = (try? FileManager.default.attributesOfItem(atPath: fileURL.path)[.modificationDate]) as? Date
     }

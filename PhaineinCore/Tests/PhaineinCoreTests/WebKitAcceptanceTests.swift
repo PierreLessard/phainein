@@ -2,16 +2,16 @@
 import Foundation
 import Testing
 import WebKit
-@testable import SheerCore
+@testable import PhaineinCore
 
 /// The real check for the rule compiler: does WebKit itself accept the output?
 /// Runs wherever WebKit exists (macOS CI, Xcode). On Linux this file compiles to nothing.
 ///
-/// Set SHEER_LISTS_DIR to a folder of downloaded `.txt` lists (CI does this with EasyList
+/// Set PHAINEIN_LISTS_DIR to a folder of downloaded `.txt` lists (CI does this with EasyList
 /// and EasyPrivacy) to compile the full lists too, and print WebKit's compile time.
 @Suite(.serialized) @MainActor struct WebKitAcceptanceTests {
     func compileWithWebKit(_ json: String, id: String) async throws -> TimeInterval {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("sheer-wk-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("phainein-wk-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = try #require(WKContentRuleListStore(url: dir))
@@ -39,7 +39,7 @@ import WebKit
     }
 
     @Test func downloadedListsCompile() async throws {
-        guard let dir = ProcessInfo.processInfo.environment["SHEER_LISTS_DIR"] else { return }
+        guard let dir = ProcessInfo.processInfo.environment["PHAINEIN_LISTS_DIR"] else { return }
         let files = try FileManager.default.contentsOfDirectory(atPath: dir).filter { $0.hasSuffix(".txt") }
         for file in files {
             let text = try String(contentsOfFile: "\(dir)/\(file)", encoding: .utf8)
