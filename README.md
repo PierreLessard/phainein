@@ -62,10 +62,17 @@ rule compile in Instruments (Points of Interest) or with
 ## Running it
 
 - **Core tests:** `swift test --package-path SheerCore` (macOS or Linux).
-- **On the phone:** open `Sheer.xcodeproj` in Xcode 27.1+. Create
+- **On the phone, free, no computer:** every green push to `main` publishes an unsigned
+  [`Sheer.ipa`](https://github.com/PierreLessard/sheer/releases/download/latest/Sheer.ipa) to the rolling `latest` release.
+  Install [SideInstaller](https://github.com/FrizzleM/SideInstaller) from its official source
+  (iOS 27+, on-device). Then open [this link](https://sideinstaller.net/open.html?url=https%3A%2F%2Fgithub.com%2FPierreLessard%2Fsheer%2Freleases%2Fdownload%2Flatest%2FSheer.ipa) on the phone. SideInstaller signs the app
+  with your free Apple ID and installs it. A free signature lasts 7 days, so refresh it in
+  SideInstaller or schedule its **Refresh All Apps** Shortcuts action daily. Open the same link
+  to update. A free Apple ID allows 3 sideloaded apps at once.
+- **From a Mac:** open `Sheer.xcodeproj` in Xcode 27.1+. Create
   `Support/Signing.local.xcconfig` with `DEVELOPMENT_TEAM = …` and
   `PRODUCT_BUNDLE_IDENTIFIER = …`, then Run.
-- **Without a Mac:** CI builds every push on GitHub's `xcode-27` runner. Running the
+- **TestFlight (paid account):** CI builds every push on GitHub's `xcode-27` runner. Running the
   workflow manually with "testflight" checked archives the app and uploads it to TestFlight
   (internal testing, no App Review). It needs these repo secrets:
   - `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`: an App Store Connect API key with

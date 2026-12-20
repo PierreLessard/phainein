@@ -19,6 +19,8 @@ jobs:
     # GitHub's Xcode 27 image: macOS 27 on Apple silicon, Xcode 27.1 + iOS 27.1 SDK and an iPhone Duo simulator.
     runs-on: xcode-27
     timeout-minutes: 30
+    permissions:
+      contents: write # publishing the sideload build as a release
     steps:
       - uses: actions/checkout@v4
 
@@ -42,6 +44,38 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -n 40
           exit "${PIPESTATUS[0]}"
+
+      - name: Build sideload IPA (device, unsigned)
+        # SideInstaller/SideStore sign it on the phone with a free Apple ID.
+        run: |
+          xcodebuild -project Sheer.xcodeproj -scheme Sheer -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" build | tail -n 40
+          status="${PIPESTATUS[0]}"; [ "$status" = 0 ] || exit "$status"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Sheer.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry ../Sheer.ipa Payload)
+          ls -lh "$RUNNER_TEMP/Sheer.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sheer.ipa
+          path: ${{ runner.temp }}/Sheer.ipa
+
+      - name: Publish to the rolling "latest" release
+        # One release whose Sheer.ipa is replaced on every green push to main, so the
+        # install link in the README never changes.
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Build ${GITHUB_RUN_NUMBER} from ${GITHUB_SHA::7}. Install with SideInstaller: see README."
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --title "Latest build" --notes "$notes" --target "$GITHUB_SHA"
+          fi
+          gh release upload latest "$RUNNER_TEMP/Sheer.ipa" --clobber
+          gh release edit latest --notes "$notes"
 
       - uses: actions/upload-artifact@v4
         if: always()
