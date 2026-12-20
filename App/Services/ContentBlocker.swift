@@ -60,12 +60,21 @@ final class ContentBlocker {
         let signpost = Perf.begin("blocker.lookup")
         var lists: [WKContentRuleList] = []
         for id in meta.values.flatMap(\.identifiers).sorted() {
-            if let list = try? await store.lookUpContentRuleList(forIdentifier: id) {
+            if let list = await lookUp(id) {
                 lists.append(list)
             }
         }
         ruleLists = lists
         Perf.end(signpost)
+    }
+
+    /// The completion-handler API, wrapped: the iOS 27.1 SDK has no async variant of lookup.
+    private func lookUp(_ identifier: String) async -> WKContentRuleList? {
+        await withCheckedContinuation { continuation in
+            store.lookUpContentRuleList(forIdentifier: identifier) { list, _ in
+                continuation.resume(returning: list)
+            }
+        }
     }
 
     /// Re-downloads lists that are stale (or all of them with `force`) and drops lists
