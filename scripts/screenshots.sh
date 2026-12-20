@@ -70,5 +70,4 @@ for on in 1 2; do
   display="$on" shot "06-only-display-$on-page" 8
   display="$on" shot "07-only-display-$on-address" 6 -PhaineinShow address
 done
-if [ -n "${PHAINEIN_UNFOLD:-}" ]; then eval "$PHAINEIN_UNFOLD"; fi
 exit 0

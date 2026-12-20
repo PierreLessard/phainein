@@ -18,7 +18,8 @@ PhaineinCore/             Swift package, Foundation only: tested on macOS and Li
   Session/                tab snapshot + crash-safe store
   UserContent/            user script/style headers, match patterns, URL guards
   Sources/phainein-rules  CLI: compile a filter list on a desktop and print stats
-Support/                  Info.plist, xcconfig, TestFlight export options
+Support/                  Info.plist, xcconfig
+scripts/                  check.sh (all Linux checks), screenshots.sh (simulator)
 design/mockups.html       design direction
 ```
 
@@ -54,32 +55,30 @@ On the devbox (x86-64, release build), `phainein-rules`:
 | EasyList    | 83,192  | 64,223 (1 list) | 592 | 1.2 s |
 | EasyPrivacy | 57,118  | 57,024 (1 list) | 91  | 0.8 s |
 
-Both lists fit under WebKit's 150,000-rules-per-list cap. CI compiles them with real WebKit
-and prints WebKit's compile time. On the phone, check launch → first commit, tab switch and
+Both lists fit under WebKit's 150,000-rules-per-list cap, and real WebKit accepted both
+(macOS 27, `WebKitAcceptanceTests`, with `PHAINEIN_LISTS_DIR` set to the downloaded lists). On the phone, check launch → first commit, tab switch and
 rule compile in Instruments (Points of Interest) or with
 `log stream --predicate 'subsystem == "dev.phainein"'`.
 
 ## Running it
 
-- **Core tests:** `swift test --package-path PhaineinCore` (macOS or Linux).
-- **On the phone, free, no computer:** every green push to `main` publishes an unsigned
-  [`Phainein.ipa`](https://github.com/PierreLessard/phainein/releases/download/latest/Phainein.ipa) to the rolling `latest` release.
-  Install [SideInstaller](https://github.com/FrizzleM/SideInstaller) from its official source
-  (iOS 27+, on-device). Then open [this link](https://sideinstaller.net/open.html?url=https%3A%2F%2Fgithub.com%2FPierreLessard%2Fphainein%2Freleases%2Fdownload%2Flatest%2FPhainein.ipa) on the phone. SideInstaller signs the app
-  with your free Apple ID and installs it. A free signature lasts 7 days, so refresh it in
-  SideInstaller or schedule its **Refresh All Apps** Shortcuts action daily. Open the same link
-  to update. A free Apple ID allows 3 sideloaded apps at once.
+- **Checks:** `scripts/check.sh` runs the core tests, workflow lint and script syntax on
+  the devbox (Linux) before each push. The WebKit acceptance test runs only on a Mac.
+- **Build:** GitHub does just one thing: compiling the iPhone app, which needs macOS. The
+  `Build` workflow runs when app code reaches `main` and publishes an unsigned
+  [`Phainein.ipa`](https://github.com/PierreLessard/phainein/releases/download/latest/Phainein.ipa)
+  to the `latest` release. Run it by hand with "screenshots" checked to also get iPhone Duo
+  simulator screenshots; that part never fails the run.
+- **On the phone, free, no computer:** install
+  [SideInstaller](https://github.com/FrizzleM/SideInstaller) from its official source
+  (iOS 27+, on-device). Then open [this link](https://sideinstaller.net/open.html?url=https%3A%2F%2Fgithub.com%2FPierreLessard%2Fphainein%2Freleases%2Fdownload%2Flatest%2FPhainein.ipa)
+  on the phone. SideInstaller signs the app with your free Apple ID and installs it. A free
+  signature lasts 7 days, so refresh it in SideInstaller or schedule its **Refresh All Apps**
+  Shortcuts action daily. Open the same link to update. A free Apple ID allows 3 sideloaded
+  apps at once.
 - **From a Mac:** open `Phainein.xcodeproj` in Xcode 27.1+. Create
   `Support/Signing.local.xcconfig` with `DEVELOPMENT_TEAM = …` and
   `PRODUCT_BUNDLE_IDENTIFIER = …`, then Run.
-- **TestFlight (paid account):** CI builds every push on GitHub's `xcode-27` runner. Running the
-  workflow manually with "testflight" checked archives the app and uploads it to TestFlight
-  (internal testing, no App Review). It needs these repo secrets:
-  - `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`: an App Store Connect API key with
-    the Admin role, so it can create cloud signing certificates
-  - `TEAM_ID`, `BUNDLE_ID`
-
-  It also needs an app record for that bundle ID in App Store Connect.
 
 ## Roadmap
 
