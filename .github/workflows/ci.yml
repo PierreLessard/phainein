@@ -40,10 +40,14 @@ jobs:
 
       - name: Build app (simulator, unsigned)
         run: |
+          set +e
           xcodebuild -project Phainein.xcodeproj -scheme Phainein -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -n 40
-          exit "${PIPESTATUS[0]}"
+            CODE_SIGNING_ALLOWED=NO build > app-build.log 2>&1
+          status=$?
+          grep -E '(error|warning): ' app-build.log | sort -u | head -300
+          tail -n 5 app-build.log
+          exit "$status"
 
       - name: Build sideload IPA (device, unsigned)
         # SideInstaller/SideStore sign it on the phone with a free Apple ID.
@@ -51,8 +55,8 @@ jobs:
           xcodebuild -project Phainein.xcodeproj -scheme Phainein -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" build | tail -n 40
-          status="${PIPESTATUS[0]}"; [ "$status" = 0 ] || exit "$status"
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" build > ipa-build.log 2>&1 \
+            || { grep -E 'error: ' ipa-build.log | sort -u; tail -n 20 ipa-build.log; exit 1; }
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Phainein.app" "$RUNNER_TEMP/ipa/Payload/"
           (cd "$RUNNER_TEMP/ipa" && zip -qry ../Phainein.ipa Payload)
@@ -80,8 +84,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: core-tests-log
-          path: core-tests.log
+          name: build-logs
+          path: |
+            core-tests.log
+            app-build.log
+            ipa-build.log
+          if-no-files-found: ignore
 
   testflight:
     # Manual (Actions › CI › Run workflow › testflight) or a v* tag. Needs the secrets in README.
