@@ -1,0 +1,7 @@
+// Shared build settings. Your personal signing values go in Signing.local.xcconfig
+// (git-ignored), e.g.:
+//   DEVELOPMENT_TEAM = ABCDE12345
+//   PRODUCT_BUNDLE_IDENTIFIER = com.yourname.sheer
+PRODUCT_BUNDLE_IDENTIFIER = dev.sheer.browser
+DEVELOPMENT_TEAM =
+#include? "Signing.local.xcconfig"

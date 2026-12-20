@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--glass:rgba(40,40,46,.62);--glass-b:rgba(255,255,255,.14);--ink:#f2f2f7;--ink2:#a1a1aa;--acc:#0a84ff}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,system-ui,"SF Pro Text",Inter,sans-serif;color:var(--foreground)}
+.wrap{display:flex;flex-direction:column;gap:22px}
+h3{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--muted-foreground);text-transform:uppercase;margin-bottom:10px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.cell{display:flex;flex-direction:column;gap:8px}
+.cap{font-size:12px;line-height:1.4;color:var(--muted-foreground);max-width:var(--w)}
+.cap b{color:var(--foreground);font-weight:600}
+.dev{width:var(--w);height:var(--h);border-radius:26px;background:#000;padding:5px;box-shadow:0 0 0 1px var(--border)}
+.scr{position:relative;width:100%;height:100%;border-radius:21px;overflow:hidden;background:#111214;color:var(--ink)}
+/* fake page */
+.page{position:absolute;inset:0;padding:30px 16px 0;font-size:9px;line-height:1.5;color:#d4d4d8}
+.page .hero{height:74px;border-radius:8px;background:linear-gradient(135deg,#3b3f52,#1f2330 60%,#3a2c38);margin-bottom:10px}
+.page h1{font-size:15px;line-height:1.2;color:#fafafa;margin-bottom:6px;font-weight:700}
+.page .meta{color:#8e8e93;margin-bottom:8px;font-size:8px}
+.page p{margin-bottom:7px}
+.ln{height:6px;border-radius:3px;background:#2c2c30;margin:5px 0}
+.status{position:absolute;top:0;left:0;right:0;height:22px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:9px;font-weight:600;color:#fff;z-index:5}
+.cam{position:absolute;top:7px;width:9px;height:9px;border-radius:50%;background:#000;box-shadow:0 0 0 1.5px #1c1c1e;z-index:6}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:.5px solid var(--glass-b);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.handle{position:absolute;bottom:14px;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;z-index:8}
+.handle i{display:block;width:14px;height:3px;border-radius:2px;background:#e5e5ea;opacity:.9}
+.home{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:34%;height:3px;border-radius:2px;background:rgba(255,255,255,.55);z-index:9}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:7}
+.kb{position:absolute;left:0;right:0;bottom:0;height:38%;background:rgba(58,58,62,.96);z-index:9;padding:6px 3px;display:grid;grid-template-rows:repeat(4,1fr);gap:4px}
+.kb div{display:flex;gap:3px;justify-content:center}
+.kb span{flex:1;max-width:9%;background:#6b6b70;border-radius:3px}
+.kb .wide{max-width:46%}.kb .go{max-width:18%;background:var(--acc)}
+.addr{position:absolute;left:10px;right:10px;height:30px;border-radius:15px;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:10px;z-index:10}
+.addr .q{flex:1;color:#fff}.addr .q em{font-style:normal;background:rgba(10,132,255,.45);border-radius:2px;padding:0 1px}
+.ico{width:11px;height:11px;border-radius:50%;border:1.5px solid #a1a1aa;flex:none}
+.sugg{position:absolute;left:10px;right:10px;border-radius:14px;padding:4px 0;z-index:10;font-size:9.5px}
+.sugg div{padding:6px 12px;display:flex;gap:8px;align-items:center}
+.sugg div+div{border-top:.5px solid rgba(255,255,255,.08)}
+.sugg small{color:var(--ink2);font-size:8.5px;margin-left:auto}
+.dot{width:7px;height:7px;border-radius:2px;background:#636366;flex:none}
+.tabs{position:absolute;inset:0;z-index:9;background:rgba(16,16,18,.72);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:30px 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.card{height:96px;border-radius:12px;background:#232326;border:.5px solid rgba(255,255,255,.1);overflow:hidden;position:relative}
+.card .t{position:absolute;left:0;right:0;bottom:0;padding:4px 7px;font-size:8px;background:rgba(0,0,0,.55);color:#e5e5ea}
+.card .th{position:absolute;inset:0 0 18px;padding:7px}
+.card.sel{box-shadow:0 0 0 2px var(--acc)}
+.seg{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;border-radius:14px;padding:2px;z-index:10;font-size:9px}
+.seg span{white-space:nowrap;padding:5px 12px;border-radius:12px;color:var(--ink2)}.seg .on{background:rgba(255,255,255,.18);color:#fff}
+.plus{position:absolute;bottom:16px;right:14px;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;z-index:10;font-size:16px;color:#fff}
+/* inner */
+.strip{position:absolute;top:50%;transform:translateY(-50%);width:40px;border-radius:20px;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:15px;z-index:8}
+.strip span{width:16px;height:16px;display:grid;place-items:center;font-size:12px;color:#e5e5ea;line-height:1}
+.strip .n{border:1.5px solid #e5e5ea;border-radius:4px;font-size:8px;width:15px;height:15px;font-weight:700}
+.sliver{position:absolute;top:50%;transform:translateY(-50%);width:4px;height:46px;border-radius:2px;background:rgba(255,255,255,.35);z-index:8}
+.panel{position:absolute;left:50%;transform:translateX(-50%);width:66%;z-index:10}
+.panel .addr{position:relative;left:0;right:0;width:100%}
+.panel .sugg{position:relative;left:0;right:0;margin-top:6px}
+.fold{position:absolute;top:0;bottom:0;left:50%;width:0;border-left:1px dashed rgba(255,255,255,.12);z-index:4}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted-foreground);line-height:1.5}
+.legend div{max-width:340px}
+.legend b{color:var(--foreground)}
+.menu{position:absolute;bottom:62px;width:150px;border-radius:14px;z-index:10;font-size:9.5px;padding:3px 0}
+.menu div{padding:6px 12px;display:flex;justify-content:space-between}
+.menu div+div{border-top:.5px solid rgba(255,255,255,.08)}
+.menu small{color:var(--ink2)}
+</style></head><body><div class="wrap">
+
+<div>
+<h3>Outer display · closed, one hand</h3>
+<div class="row" style="--w:214px">
+  <div class="cell">
+    <div class="dev" style="--h:330px"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="cam" style="right:14px"></div>
+      <div class="page"><div class="hero"></div><h1>The quiet web is still out there</h1><div class="meta">example.org · 6 min read</div>
+      <p>Most pages are mostly page. Strip the frame away and what's left reads like paper…</p><div class="ln"></div><div class="ln" style="width:88%"></div><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:92%"></div><div class="ln" style="width:60%"></div></div>
+      <div class="handle glass" style="right:12px"><i></i></div><div class="home"></div>
+    </div></div>
+    <div class="cap"><b>Reading.</b> The page is the screen. The only control is a 40-pt glass handle in the thumb corner. It fades to 35% while you scroll.</div>
+  </div>
+  <div class="cell">
+    <div class="dev" style="--h:330px"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="cam" style="right:14px"></div>
+      <div class="page"><div class="hero"></div><h1>The quiet web is still out there</h1><div class="meta">example.org · 6 min read</div><div class="ln"></div><div class="ln"></div></div>
+      <div class="dim"></div>
+      <div class="sugg glass" style="bottom:166px"><div><span class="dot"></span>quiet web essays<small>Search</small></div><div><span class="dot"></span>example.org/archive<small>History</small></div><div><span class="dot"></span>Quiet Reader<small>Bookmark</small></div></div>
+      <div class="addr glass" style="bottom:130px"><span class="ico"></span><span class="q"><em>example.org/quiet-web</em></span></div>
+      <div class="kb"><div><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div><span></span><span class="wide"></span><span class="go"></span></div></div>
+    </div></div>
+    <div class="cap"><b>Summoned.</b> Tap the handle. The field rises above the keyboard with the URL selected. Suggestions stack upward, closest to the thumb. After you go, it leaves.</div>
+  </div>
+  <div class="cell">
+    <div class="dev" style="--h:330px"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="cam" style="right:14px"></div>
+      <div class="tabs">
+        <div class="card sel"><div class="th"><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div></div><div class="t">The quiet web…</div></div>
+        <div class="card"><div class="th"><div class="ln" style="width:50%"></div><div class="ln"></div></div><div class="t">Docs · WebKit</div></div>
+        <div class="card"><div class="th"><div class="ln"></div><div class="ln" style="width:80%"></div></div><div class="t">Weather</div></div>
+        <div class="card"><div class="th"><div class="ln" style="width:60%"></div></div><div class="t">Hacker News</div></div>
+      </div>
+      <div class="seg glass"><span class="on">4 Tabs</span><span>Private</span></div>
+      <div class="plus glass">+</div><div class="home"></div>
+    </div></div>
+    <div class="cap"><b>Tabs.</b> Swipe up on the handle. Cards follow your finger, and releasing anywhere settles them. Swipe a card sideways to close it. Private tabs live behind the segment.</div>
+  </div>
+</div>
+</div>
+
+<div>
+<h3>Inner display · open, two hands</h3>
+<div class="row">
+  <div class="cell" style="--w:345px">
+    <div class="dev" style="--h:300px;border-radius:22px"><div class="scr" style="border-radius:17px">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="fold"></div>
+      <div class="page" style="padding:30px 64px 0 22px"><div class="hero" style="height:60px"></div><h1>The quiet web is still out there</h1><div class="meta">example.org · 6 min read</div>
+      <p>Most pages are mostly page. Strip the frame away and what's left reads like paper. That is the whole design idea of this browser…</p><div class="ln"></div><div class="ln" style="width:90%"></div><div class="ln"></div><div class="ln" style="width:74%"></div><div class="ln"></div><div class="ln" style="width:84%"></div></div>
+      <div class="strip glass" style="right:8px"><span>‹</span><span>›</span><span>⌕</span><span class="n">4</span><span>⋯</span></div>
+    </div></div>
+    <div class="cap"><b>Strip visible.</b> A 40-pt glass column on the edge you choose, shown here on the trailing edge. From top to bottom: back, forward, address, tabs, menu. The page gets the full width under it.</div>
+  </div>
+  <div class="cell" style="--w:345px">
+    <div class="dev" style="--h:300px;border-radius:22px"><div class="scr" style="border-radius:17px">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="page" style="padding:30px 22px 0"><div class="ln"></div><div class="ln" style="width:90%"></div><div class="ln"></div><div class="ln" style="width:74%"></div><div class="ln"></div><div class="ln" style="width:84%"></div><div class="ln"></div><div class="ln" style="width:66%"></div><div class="ln"></div><div class="ln" style="width:90%"></div><div class="ln"></div><div class="ln" style="width:74%"></div><div class="ln"></div><div class="ln" style="width:84%"></div></div>
+      <div class="dim"></div>
+      <div class="panel" style="top:34px"><div class="addr glass"><span class="ico"></span><span class="q"><em>example.org/quiet-web</em></span></div>
+      <div class="sugg glass"><div><span class="dot"></span>quiet web essays<small>Search</small></div><div><span class="dot"></span>example.org/archive<small>History</small></div><div><span class="dot"></span>Quiet Reader<small>Bookmark</small></div></div></div>
+      <div class="sliver" style="right:3px"></div>
+    </div></div>
+    <div class="cap"><b>Scrolling, then summoned.</b> Scrolling down slides the strip off its edge, leaving only a hairline sliver. Scrolling up or tapping the sliver brings it back. On the wide display the address field opens at the top center.</div>
+  </div>
+</div>
+</div>
+
+<div>
+<h3>Handle long-press · the menu that replaces a toolbar</h3>
+<div class="row" style="--w:214px">
+  <div class="cell">
+    <div class="dev" style="--h:330px"><div class="scr">
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="cam" style="right:14px"></div>
+      <div class="page"><div class="hero"></div><div class="ln"></div><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln"></div><div class="ln" style="width:64%"></div></div>
+      <div class="dim" style="background:rgba(0,0,0,.25)"></div>
+      <div class="menu glass" style="right:12px"><div>Share<small>⇪</small></div><div>Find on page<small>⌕</small></div><div>Bookmark<small>☆</small></div><div>Shields: on<small>⛉</small></div><div>New private tab<small>◐</small></div><div>History · Settings<small>⋯</small></div></div>
+      <div class="handle glass" style="right:12px;transform:scale(1.12)"><i></i></div><div class="home"></div>
+    </div></div>
+  </div>
+  <div class="cell" style="--w:440px;padding-top:4px">
+    <div class="legend" style="flex-direction:column;gap:10px">
+      <div><b>Handle gestures (outer).</b> A tap opens the address field. Swiping up opens tabs. Swiping sideways jumps to the previous or next tab. A long press opens the menu, and a haptic tick fires on each step.</div>
+      <div><b>Page gestures (both displays).</b> A screen-edge swipe goes back or forward with WebKit's native interruptible gesture. Pinch zooms the page as usual.</div>
+      <div><b>Materials.</b> Liquid Glass on iOS 26+ (<code>glassEffect</code>) and system dark mode. The only accent color is the selection tint. Private tabs tint the glass indigo.</div>
+      <div><b>No first-run flow,</b> no new-tab page content, no badges. A new tab opens the address field directly.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div></body></html>
