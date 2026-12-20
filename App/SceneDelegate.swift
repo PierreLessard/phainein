@@ -22,6 +22,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         Task { @MainActor in
             await env.start()
             browser.start(opening: openURL)
+            #if DEBUG
+            browser.runScreenshotScript()
+            #endif
         }
     }
 

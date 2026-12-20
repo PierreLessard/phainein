@@ -1,0 +1,52 @@
+name: Screenshots
+
+# Manual: Actions › Screenshots › Run workflow. Builds a Debug simulator app, runs it on an
+# iPhone Duo simulator and uploads the PNGs as the "screenshots" artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      unfold:
+        description: Shell command that unfolds the simulator ($udid is the device), if known
+        type: string
+        default: ""
+
+jobs:
+  shoot:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 27.1
+        run: sudo xcode-select -s /Applications/Xcode_27.1.app
+
+      - name: What this simulator can do (fold controls, device types)
+        run: |
+          {
+            xcrun simctl list devicetypes
+            xcrun simctl help
+            for sub in io ui status_bar boot create; do echo "== simctl $sub"; xcrun simctl help "$sub" 2>&1; done
+          } > simctl-help.txt 2>&1
+          grep -i -n -E 'fold|hinge|posture|display|duo' simctl-help.txt || echo "no fold/display mentions"
+
+      - name: Build (Debug, simulator)
+        run: |
+          xcodebuild -project Phainein.xcodeproj -scheme Phainein -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 \
+            || { grep -E 'error: ' build.log | sort -u; tail -n 20 build.log; exit 1; }
+
+      - name: Take screenshots
+        env:
+          PHAINEIN_UNFOLD: ${{ inputs.unfold }}
+        run: scripts/screenshots.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Phainein.app" shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            shots/
+            simctl-help.txt
+            build.log
+          if-no-files-found: ignore
