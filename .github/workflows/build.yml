@@ -20,14 +20,15 @@ on:
         default: false
 
 concurrency:
-  group: build
+  group: build-${{ github.event_name }}
   cancel-in-progress: true
 
-permissions:
-  contents: write # publishing Phainein.ipa as a release
+permissions: {}
 
 jobs:
   build:
+    permissions:
+      contents: write # publishing Phainein.ipa as a release
     runs-on: xcode-27 # macOS 27, Xcode 27.1, iPhone Duo simulator
     timeout-minutes: 30
     steps:
@@ -59,24 +60,47 @@ jobs:
           gh release upload latest "$RUNNER_TEMP/Phainein.ipa" --clobber
           gh release edit latest --notes "$notes"
 
-      - name: Screenshots on the iPhone Duo simulator
-        if: inputs.screenshots
-        continue-on-error: true
-        run: |
-          xcodebuild -project Phainein.xcodeproj -scheme Phainein -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd-sim" \
-            CODE_SIGNING_ALLOWED=NO build > sim-build.log 2>&1
-          scripts/screenshots.sh "$RUNNER_TEMP/dd-sim/Build/Products/Debug-iphonesimulator/Phainein.app" shots
-
-      - uses: actions/upload-artifact@v4
-        if: inputs.screenshots
-        continue-on-error: true
-        with:
-          name: screenshots
-          path: shots/
-
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: build-log
           path: build.log
+
+  screenshots:
+    # By hand only. Never fails the run, and gets no write access: it runs foldctl,
+    # a small third-party tool (pinned below) that unfolds the simulator.
+    if: inputs.screenshots
+    runs-on: xcode-27
+    timeout-minutes: 30
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 27.1
+        run: sudo xcode-select -s /Applications/Xcode_27.1.app
+
+      - name: Build (Debug, simulator)
+        run: |
+          xcodebuild -project Phainein.xcodeproj -scheme Phainein -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build > sim-build.log 2>&1 \
+            || { grep -E 'error: ' sim-build.log | sort -u; exit 1; }
+
+      - name: foldctl (unfolds the simulator; MIT, github.com/tatsuz0u/foldctl)
+        run: |
+          git clone -q https://github.com/tatsuz0u/foldctl.git "$RUNNER_TEMP/foldctl"
+          git -C "$RUNNER_TEMP/foldctl" checkout -q be3846f6b7371945c7c3eda973ff02ce330c9032
+
+      - name: Screenshots
+        env:
+          FOLDCTL: ${{ runner.temp }}/foldctl/foldctl
+        run: scripts/screenshots.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Phainein.app" shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+          if-no-files-found: ignore

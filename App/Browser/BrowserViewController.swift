@@ -402,7 +402,14 @@ final class BrowserViewController: UIViewController {
 
     func updateStatusTint() {
         let webView = tabs.selected?.webView
-        statusTint.backgroundColor = webView?.themeColor ?? webView?.underPageBackgroundColor ?? .systemBackground
+        let color = webView?.themeColor ?? webView?.underPageBackgroundColor ?? .systemBackground
+        // On the outer display the status bar sits on the side, and WebKit keeps the page out of
+        // that margin, so the margin shows the web view's own background. Giving it the page's
+        // colour too makes the page read as full screen, and keeps the bar's icons legible
+        // (their style follows this colour, not the system appearance).
+        statusTint.backgroundColor = color
+        view.backgroundColor = color
+        webView?.backgroundColor = color
         setNeedsStatusBarAppearanceUpdate()
     }
 

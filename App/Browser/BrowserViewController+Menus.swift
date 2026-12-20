@@ -177,30 +177,52 @@ struct TabListView: View {
                         model.select(tab)
                         dismiss()
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(tab.title).lineLimit(1)
-                            Text(tab.url?.phaineinDisplayHost ?? "").font(.caption).foregroundStyle(.secondary)
-                        }
+                        TabRow(title: tab.title, host: tab.url?.phaineinDisplayHost)
                     }
                     .listRowBackground(tab === model.manager.selected ? Color.accentColor.opacity(0.15) : nil)
                     .swipeActions { Button("Close", role: .destructive) { model.close(tab) } }
                 }
             }
             .id(model.version)
+            .overlay {
+                if model.visible.isEmpty {
+                    ContentUnavailableView(model.isPrivate ? "No Private Tabs" : "No Tabs",
+                                           systemImage: model.isPrivate ? "eye.slash" : "square.on.square")
+                }
+            }
             .navigationTitle(model.isPrivate ? "Private Tabs" : "Tabs")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                // The principal slot gives the switch its full width; a leading slot squeezes it.
+                ToolbarItem(placement: .principal) {
                     Picker("Mode", selection: $model.isPrivate) {
                         Text("Tabs").tag(false)
                         Text("Private").tag(true)
                     }
                     .pickerStyle(.segmented)
+                    .fixedSize()
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { newTab(model.isPrivate) } label: { Label("New Tab", systemImage: "plus") }
                 }
             }
         }
+    }
+}
+
+/// One tab: its title, and the host underneath only when the title isn't just the host.
+private struct TabRow: View {
+    let title: String
+    let host: String?
+
+    var body: some View {
+        let name = title.isEmpty ? (host ?? "New Tab") : title
+        VStack(alignment: .leading, spacing: 2) {
+            Text(name).lineLimit(1).foregroundStyle(.primary)
+            if let host, !host.isEmpty, host != name {
+                Text(host).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }

@@ -18,7 +18,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         self.window = window
 
-        let openURL = connectionOptions.urlContexts.first?.url
+        var openURL = connectionOptions.urlContexts.first?.url
+        #if DEBUG
+        if openURL == nil { openURL = ScreenshotScript.urls.first }
+        #endif
         Task { @MainActor in
             await env.start()
             browser.start(opening: openURL)
